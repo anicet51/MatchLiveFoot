@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MatchLive" />
+  <title>MatchLive Foot — Direct 4:5 WhatsApp</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <button type="button" class="top-brand" id="btn-open-config-quick" title="Configurer le match">
+        <span class="brand-dot" id="live-dot"></span>
+        <span class="brand-title" id="header-competition">MATCH LIVE</span>
+      </button>
+      <div class="top-actions">
+        <button type="button" class="pill-btn" id="btn-quick-scorecard" title="Générer un visuel du score actuel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 15l3-3 2 2 5-5"/></svg>
+          <span>Score 4:5</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TAB 1: LIVE MATCH -->
+      <section id="view-live" class="view active" aria-label="Match en direct">
+        <!-- Scoreboard & Chrono Card -->
+        <div class="scoreboard-card">
+          <div class="scoreboard-glow-left" id="sb-glow-home"></div>
+          <div class="scoreboard-glow-right" id="sb-glow-away"></div>
+
+          <div class="scoreboard-period-row">
+            <span class="period-badge" id="sb-period-badge">AVANT-MATCH</span>
+            <button type="button" class="chrono-edit-chip" id="btn-edit-time" title="Ajuster le chronomètre">
+              <span id="sb-minute-badge">0'</span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </div>
+
+          <div class="scoreboard-main">
+            <!-- Home Team -->
+            <div class="sb-team" data-side="home">
+              <div class="sb-logo-wrap" id="sb-logo-home"></div>
+              <div class="sb-team-name" id="sb-name-home">Domicile</div>
+              <div class="sb-score-controls">
+                <button type="button" class="score-step-btn" data-score-side="home" data-delta="-1" aria-label="Retirer un but domicile">−</button>
+                <span class="sb-score" id="sb-score-home">0</span>
+                <button type="button" class="score-step-btn" data-score-side="home" data-delta="1" aria-label="Ajouter un but domicile">+</button>
+              </div>
+            </div>
+
+            <!-- Center Chrono -->
+            <div class="sb-center">
+              <div class="chrono-display" id="chrono-display">00:00</div>
+              <div class="chrono-nudge-row">
+                <button type="button" class="nudge-btn" id="btn-minus-1m" title="Retirer 1 minute">-1m</button>
+                <button type="button" class="nudge-btn" id="btn-plus-1m" title="Ajouter 1 minute">+1m</button>
+              </div>
+            </div>
+
+            <!-- Away Team -->
+            <div class="sb-team" data-side="away">
+              <div class="sb-logo-wrap" id="sb-logo-away"></div>
+              <div class="sb-team-name" id="sb-name-away">Extérieur</div>
+              <div class="sb-score-controls">
+                <button type="button" class="score-step-btn" data-score-side="away" data-delta="-1" aria-label="Retirer un but extérieur">−</button>
+                <span class="sb-score" id="sb-score-away">0</span>
+                <button type="button" class="score-step-btn" data-score-side="away" data-delta="1" aria-label="Ajouter un but extérieur">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Chrono Controls -->
+          <div class="chrono-controls">
+            <button type="button" class="btn-chrono-toggle" id="btn-toggle-timer">
+              <span class="chrono-toggle-icon" id="timer-btn-icon">▶</span>
+              <span id="timer-btn-label">DÉMARRER LE MATCH</span>
+            </button>
+            <button type="button" class="btn-period-next" id="btn-next-period">
+              <span id="next-period-label">Mi-temps</span>
+              <span class="arrow">→</span>
+            </button>
+          </div>
+
+          <!-- Period Stepper -->
+          <div class="period-stepper" role="tablist" aria-label="Période du match">
+            <button type="button" class="period-step" data-period="PRE">Avant</button>
+            <button type="button" class="period-step" data-period="H1">1re MT</button>
+            <button type="button" class="period-step" data-period="HT">Mi-temps</button>
+            <button type="button" class="period-step" data-period="H2">2e MT</button>
+            <button type="button" class="period-step" data-period="FT">Fin</button>
+          </div>
+        </div>
+
+        <!-- Primary Event Triggers -->
+        <div class="section-label">ENCODER UN ÉVÉNEMENT</div>
+
+        <button type="button" class="event-btn event-btn-hero event-goal" data-event-type="goal">
+          <span class="event-btn-icon">⚽</span>
+          <span class="event-btn-text">
+            <strong>BUT</strong>
+            <small>Buteur, passeur &amp; score auto</small>
+          </span>
+          <span class="event-btn-chevron">›</span>
+        </button>
+
+        <div class="event-grid">
+          <button type="button" class="event-btn event-yellow" data-event-type="yellow_card">
+            <span class="card-glyph card-glyph-yellow"></span>
+            <span class="event-btn-title">Carton jaune</span>
+          </button>
+
+          <button type="button" class="event-btn event-red" data-event-type="red_card">
+            <span class="card-glyph card-glyph-red"></span>
+            <span class="event-btn-title">Carton rouge</span>
+          </button>
+
+          <button type="button" class="event-btn event-sub" data-event-type="substitution">
+            <span class="event-btn-emoji">🔄</span>
+            <span class="event-btn-title">Remplacement</span>
+          </button>
+
+          <button type="button" class="event-btn event-owngoal" data-event-type="own_goal">
+            <span class="event-btn-emoji">🥅</span>
+            <span class="event-btn-title">But C.S.C.</span>
+          </button>
+
+          <button type="button" class="event-btn event-missedpen" data-event-type="missed_penalty">
+            <span class="event-btn-emoji">❌</span>
+            <span class="event-btn-title">Penalty manqué</span>
+          </button>
+
+          <button type="button" class="event-btn event-custom" data-event-type="announcement">
+            <span class="event-btn-emoji">📣</span>
+            <span class="event-btn-title">Annonce libre</span>
+          </button>
+        </div>
+
+        <!-- Match Phase Cards (1-tap 4:5 graphics) -->
+        <div class="section-label">VISUELS TEMPS FORTS (4:5)</div>
+        <div class="milestone-grid">
+          <button type="button" class="milestone-btn" data-event-type="kickoff">
+            <span>🏁</span>
+            <strong>Coup d'envoi</strong>
+          </button>
+          <button type="button" class="milestone-btn" data-event-type="halftime">
+            <span>⏸️</span>
+            <strong>Mi-temps</strong>
+          </button>
+          <button type="button" class="milestone-btn" data-event-type="fulltime">
+            <span>🏆</span>
+            <strong>Fin du match</strong>
+          </button>
+        </div>
+
+        <!-- Last Recorded Event Quick Banner -->
+        <div id="last-event-banner" class="last-event-banner hidden">
+          <div class="last-event-info">
+            <span class="last-event-badge" id="last-event-min">42'</span>
+            <div class="last-event-copy">
+              <strong id="last-event-title">Dernier événement</strong>
+              <small id="last-event-sub"></small>
+            </div>
+          </div>
+          <button type="button" class="btn-reshare-mini" id="btn-reshare-last">Partager 4:5</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: TIMELINE -->
+      <section id="view-timeline" class="view" aria-label="Fil du match">
+        <div class="view-header">
+          <div>
+            <h2>Fil du match</h2>
+            <p class="view-subtitle" id="timeline-subtitle">0 événement encodé</p>
+          </div>
+          <button type="button" class="btn-primary-sm" id="btn-timeline-recap">
+            Image Résumé 4:5
+          </button>
+        </div>
+
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
+
+      <!-- TAB 3: TEAMS & CONFIG -->
+      <section id="view-setup" class="view" aria-label="Configuration équipes et match">
+        <div class="view-header">
+          <div>
+            <h2>Équipes &amp; Match</h2>
+            <p class="view-subtitle">Logos, couleurs, effectifs et paramètres</p>
+          </div>
+          <button type="button" class="btn-ghost-sm" id="btn-open-guide">Guide iPhone</button>
+        </div>
+
+        <!-- Match Info -->
+        <div class="config-card">
+          <div class="config-card-title">Infos du match</div>
+          <div class="field-group">
+            <label for="cfg-competition">Compétition / Journée (affiché sur l'image 4:5)</label>
+            <input type="text" id="cfg-competition" placeholder="Ex: P2 • Journée 14 ou Coupe Provinciale" maxlength="48" />
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label for="cfg-venue">Terrain / Lieu (optionnel)</label>
+              <input type="text" id="cfg-venue" placeholder="Ex: Stade Rémi Carlier" maxlength="40" />
+            </div>
+            <div class="field-group field-compact">
+              <label for="cfg-half-duration">Mi-temps</label>
+              <select id="cfg-half-duration">
+                <option value="45">45 min</option>
+                <option value="40">40 min</option>
+                <option value="35">35 min</option>
+                <option value="30">30 min</option>
+                <option value="25">25 min</option>
+                <option value="20">20 min</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group mt-12 sponsor-config-box">
+            <label for="cfg-sponsors-text">Sponsors du match (optionnel — affichés discrètement en bas des visuels 4:5)</label>
+            <input type="text" id="cfg-sponsors-text" placeholder="Ex: Garage Dupont • Boulangerie Martin" maxlength="90" />
+            <div class="sponsor-logos-toolbar">
+              <label class="btn-secondary-sm file-btn-label">
+                + Logo sponsor
+                <input type="file" id="input-sponsor-logo" accept="image/*" hidden />
+              </label>
+              <button type="button" class="btn-secondary-sm hidden" id="btn-clear-sponsors">Tout effacer</button>
+            </div>
+            <div id="sponsor-logos-list" class="sponsor-logos-list"></div>
+          </div>
+        </div>
+
+        <!-- Swap Teams Button -->
+        <div class="swap-row">
+          <button type="button" class="btn-swap-teams" id="btn-swap-teams">
+            ⇄ Inverser Domicile &amp; Extérieur
+          </button>
+        </div>
+
+        <!-- Home & Away Team Editors (Rendered dynamically so both stay identical) -->
+        <div id="team-editors-container"></div>
+
+        <!-- Saved Clubs Library -->
+        <div class="config-card">
+          <div class="config-card-head">
+            <div class="config-card-title">Bibliothèque de clubs</div>
+            <span class="badge-muted" id="saved-clubs-count">0 club</span>
+          </div>
+          <p class="helper-text">Enregistrez vos clubs habituels (logo, couleur et effectif) pour les charger en 1 clic avant chaque match.</p>
+          <div id="saved-clubs-list" class="saved-clubs-list"></div>
+        </div>
+
+        <!-- Data & Reset -->
+        <div class="config-card">
+          <div class="config-card-title">Gestion du match &amp; Sauvegarde</div>
+          <div class="action-stack">
+            <button type="button" class="btn-danger-outline" id="btn-reset-match">
+              🔄 Nouveau match (remettre score, chrono &amp; fil à 0)
+            </button>
+            <div class="backup-row">
+              <button type="button" class="btn-secondary-sm" id="btn-export-clubs">Exporter mes clubs</button>
+              <label class="btn-secondary-sm file-btn-label">
+                Importer des clubs
+                <input type="file" id="input-import-clubs" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="app-signature" aria-hidden="true">Anicet 51</div>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button type="button" class="nav-tab active" data-tab="live">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Match</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="timeline">
+        <span class="nav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+          <span class="nav-badge hidden" id="nav-timeline-badge">0</span>
+        </span>
+        <span>Fil</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="setup">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
+        <span>Équipes</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: EVENT ENTRY BOTTOM SHEET -->
+  <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <span class="sheet-icon" id="event-modal-icon">⚽</span>
+          <div>
+            <h3 id="event-modal-title">Nouveau but</h3>
+            <small id="event-modal-period">1re mi-temps</small>
+          </div>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="event-modal" aria-label="Fermer">✕</button>
+      </div>
+
+      <form id="event-form" class="sheet-body">
+        <input type="hidden" id="ev-id" />
+        <input type="hidden" id="ev-type" />
+
+        <!-- Team Selector -->
+        <div class="field-group" id="ev-team-group">
+          <label>Équipe concernée</label>
+          <div class="team-picker-grid" id="ev-team-picker">
+            <button type="button" class="team-pick-card" data-pick-side="home">
+              <div class="team-pick-logo" id="pick-logo-home"></div>
+              <span id="pick-name-home">Domicile</span>
+            </button>
+            <button type="button" class="team-pick-card" data-pick-side="away">
+              <div class="team-pick-logo" id="pick-logo-away"></div>
+              <span id="pick-name-away">Extérieur</span>
+            </button>
+          </div>
+          <button type="button" class="team-pick-neutral hidden" id="btn-pick-neutral" data-pick-side="neutral">
+            Match général (les deux équipes)
+          </button>
+        </div>
+
+        <!-- Minute Control -->
+        <div class="field-group" id="ev-minute-group">
+          <label for="ev-minute">Minute du match</label>
+          <div class="minute-stepper">
+            <button type="button" class="step-pill" id="ev-min-minus">−1'</button>
+            <input type="text" id="ev-minute" class="minute-input" inputmode="text" placeholder="42'" maxlength="8" />
+            <button type="button" class="step-pill" id="ev-min-plus">+1'</button>
+          </div>
+        </div>
+
+        <!-- Custom Title (only for announcement) -->
+        <div class="field-group hidden" id="ev-headline-group">
+          <label for="ev-headline">Titre de l'annonce</label>
+          <input type="text" id="ev-headline" placeholder="Ex: ARRÊT DÉCISIF, OCCASION, INFO..." maxlength="32" />
+          <div class="quick-chips" id="ev-headline-presets">
+            <button type="button" class="chip" data-fill-headline="ARRÊT DÉCISIF">Arrêt décisif</button>
+            <button type="button" class="chip" data-fill-headline="GROSSE OCCASION">Grosse occasion</button>
+            <button type="button" class="chip" data-fill-headline="BARRE TRANSVERSALE">Barre / Poteau</button>
+            <button type="button" class="chip" data-fill-headline="PAUSE FRAÎCHEUR">Pause fraîcheur</button>
+            <button type="button" class="chip" data-fill-headline="INFO MATCH">Info match</button>
+          </div>
+        </div>
+
+        <!-- Player Name (Standard events) -->
+        <div class="field-group" id="ev-player-group">
+          <label for="ev-player" id="ev-player-label">Nom du joueur</label>
+          <input type="text" id="ev-player" placeholder="Ex: Lucas Martin (#9)" autocomplete="off" maxlength="40" />
+          <div class="roster-chips" id="ev-player-roster"></div>
+        </div>
+
+        <!-- Goal Detail & Assist -->
+        <div class="field-group hidden" id="ev-goal-extras">
+          <label>Type de but &amp; Passeur (optionnel)</label>
+          <div class="quick-chips" id="ev-goal-tags">
+            <button type="button" class="chip" data-goal-tag="">Jeu courant</button>
+            <button type="button" class="chip" data-goal-tag="Sur penalty">Penalty</button>
+            <button type="button" class="chip" data-goal-tag="Coup franc">Coup franc</button>
+            <button type="button" class="chip" data-goal-tag="De la tête">Tête</button>
+            <button type="button" class="chip" data-goal-tag="Sur corner">Corner</button>
+          </div>
+          <input type="text" id="ev-assist" class="mt-8" placeholder="Passeur décisif (optionnel)" autocomplete="off" maxlength="36" />
+          <div class="roster-chips" id="ev-assist-roster"></div>
+        </div>
+
+        <!-- Substitution Extra (Player IN / OUT) -->
+        <div class="field-group hidden" id="ev-sub-group">
+          <label for="ev-player-out">↓ Joueur sortant</label>
+          <input type="text" id="ev-player-out" placeholder="Nom du joueur sortant" autocomplete="off" maxlength="38" />
+          <div class="roster-chips" id="ev-sub-out-roster"></div>
+
+          <label for="ev-player-in" class="mt-12">↑ Joueur entrant</label>
+          <input type="text" id="ev-player-in" placeholder="Nom du joueur entrant" autocomplete="off" maxlength="38" />
+          <div class="roster-chips" id="ev-sub-in-roster"></div>
+        </div>
+
+        <!-- Comment -->
+        <div class="field-group">
+          <label for="ev-comment">Commentaire (optionnel — affiché sur l'image 4:5)</label>
+          <textarea id="ev-comment" rows="2" placeholder="Ex: Superbe frappe en lucarne des 25 mètres !" maxlength="150"></textarea>
+        </div>
+
+        <!-- Auto Score Toggle (Goal / Own Goal) -->
+        <label class="checkbox-row hidden" id="ev-autoscore-row">
+          <input type="checkbox" id="ev-autoscore" checked />
+          <span id="ev-autoscore-label">Mettre à jour le score automatiquement (+1)</span>
+        </label>
+
+        <!-- Submit -->
+        <div class="sheet-footer">
+          <button type="submit" class="btn-submit-event" id="btn-submit-event">
+            Générer l'image 4:5
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 4:5 IMAGE PREVIEW & WHATSAPP SHARE -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="share-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3 id="share-modal-title">Visuel prêt (Format 4:5)</h3>
+          <small>1080 × 1350 px — Optimisé WhatsApp</small>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="share-modal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="share-body">
+        <div class="preview-frame-45">
+          <canvas id="render-canvas" width="1080" height="1350" hidden></canvas>
+          <img id="preview-image" alt="Aperçu visuel 4:5" />
+        </div>
+
+        <div class="caption-box">
+          <div class="caption-box-head">
+            <label for="share-caption">Message d'accompagnement WhatsApp</label>
+            <button type="button" class="btn-copy-mini" id="btn-copy-caption">Copier</button>
+          </div>
+          <textarea id="share-caption" rows="3"></textarea>
+        </div>
+
+        <button type="button" class="btn-whatsapp-share" id="btn-share-native">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.76 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.97-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.15-.2-1.19-1.58-1.19-3.02s.75-2.14 1.02-2.43c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+          <span>Envoyer sur WhatsApp</span>
+        </button>
+
+        <div class="share-secondary-row">
+          <button type="button" class="btn-secondary-sm" id="btn-download-png">Enregistrer l'image</button>
+          <button type="button" class="btn-secondary-sm" id="btn-edit-from-share">Modifier</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: EDIT CHRONO TIME -->
+  <div id="time-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="time-modal-title">
+    <div class="dialog-card">
+      <div class="sheet-header">
+        <h3 id="time-modal-title">Ajuster le chrono</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="time-modal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="time-form" class="dialog-body">
+        <p class="helper-text">Corrigez le temps affiché si vous avez démarré le chrono en retard.</p>
+        <div class="time-inputs-row">
+          <div class="field-group">
+            <label for="time-minutes">Minutes</label>
+            <input type="number" id="time-minutes" min="0" max="150" inputmode="numeric" />
+          </div>
+          <span class="time-colon">:</span>
+          <div class="field-group">
+            <label for="time-seconds">Secondes</label>
+            <input type="number" id="time-seconds" min="0" max="59" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="quick-chips mt-8">
+          <button type="button" class="chip" data-preset-time="0">00:00 (Début)</button>
+          <button type="button" class="chip" data-preset-time="half">2e Mi-temps</button>
+          <button type="button" class="chip" data-preset-time="full">Fin du match</button>
+        </div>
+        <button type="submit" class="btn-submit-event mt-12">Appliquer le temps</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: IPHONE INSTALL GUIDE -->
+  <div id="guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="dialog-card">
+      <div class="sheet-header">
+        <h3 id="guide-modal-title">Installer sur votre iPhone</h3>
+        <button type="button" class="icon-close-btn" data-close-modal="guide-modal" aria-label="Fermer">✕</button>
+      </div>
+      <div class="dialog-body guide-steps">
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <div>
+            <strong>Ouvrir l'app dans Safari (HTTPS)</strong>
+            <p>Hébergez gratuitement ce dossier (ex: Netlify Drop ou GitHub Pages) pour obtenir une adresse HTTPS sécurisée — indispensable sur iPhone pour le partage direct vers WhatsApp et le mode hors-ligne.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <div>
+            <strong>Ajouter à l'écran d'accueil</strong>
+            <p>Dans Safari sur iPhone, touchez le bouton <strong>Partager</strong> (carré avec flèche vers le haut), puis <strong>« Sur l'écran d'accueil »</strong>.</p>
+          </div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <div>
+            <strong>Partager en 2 clics au bord du terrain</strong>
+            <p>Encodez un événement → <strong>Envoyer sur WhatsApp</strong> → choisissez votre groupe WhatsApp. Le chrono continue même si vous verrouillez l'iPhone ou changez d'app !</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
