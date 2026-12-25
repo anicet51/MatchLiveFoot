@@ -41,6 +41,9 @@ export function buildWhatsAppCaption(event, match) {
   } else if (event.type === 'recap') {
     const pLabel = PERIODS[match.timer.period]?.label || 'En direct';
     lines.push(`📊 POINT SCORE (${pLabel})`);
+  } else if (event.type === 'stats') {
+    const pLabel = PERIODS[match.timer.period]?.label || 'En direct';
+    lines.push(`📈 STATISTIQUES DU MATCH (${pLabel})`);
   } else {
     const headline = (event.headline || typeDef.cardHeadline).toUpperCase();
     lines.push(`📣 ${headline}${min ? ` • ${min}` : ''}`);
@@ -52,7 +55,18 @@ export function buildWhatsAppCaption(event, match) {
 
   lines.push(`🏟️ ${scoreLine}`);
 
-  if (event.type === 'halftime' || event.type === 'fulltime' || event.type === 'recap') {
+  if (event.type === 'stats') {
+    const hs = home.stats || {};
+    const as = away.stats || {};
+    const hTot = (hs.shotsOnTarget || 0) + (hs.shotsOffTarget || 0);
+    const aTot = (as.shotsOnTarget || 0) + (as.shotsOffTarget || 0);
+    lines.push('');
+    lines.push(`• Tirs totaux : ${hTot} - ${aTot}`);
+    lines.push(`• Tirs cadrés : ${hs.shotsOnTarget || 0} - ${as.shotsOnTarget || 0}`);
+    lines.push(`• Tirs non cadrés : ${hs.shotsOffTarget || 0} - ${as.shotsOffTarget || 0}`);
+    lines.push(`• Corners : ${hs.corners || 0} - ${as.corners || 0}`);
+    lines.push(`• Hors-jeu : ${hs.offsides || 0} - ${as.offsides || 0}`);
+  } else if (event.type === 'halftime' || event.type === 'fulltime' || event.type === 'recap') {
     const goalLines = formatGoalScorerLines(match);
     if (goalLines.length) {
       lines.push('');

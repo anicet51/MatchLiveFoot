@@ -1,4 +1,4 @@
-import { createDefaultMatchState } from './constants.js';
+import { createDefaultMatchState, createDefaultStats } from './constants.js';
 
 const MATCH_KEY = 'matchlive_foot_state_v1';
 const CLUBS_KEY = 'matchlive_foot_clubs_v1';
@@ -12,8 +12,18 @@ export function loadMatchState() {
     return {
       ...def,
       ...parsed,
-      home: { ...def.home, ...(parsed.home || {}), players: Array.isArray(parsed.home?.players) ? parsed.home.players : [] },
-      away: { ...def.away, ...(parsed.away || {}), players: Array.isArray(parsed.away?.players) ? parsed.away.players : [] },
+      home: {
+        ...def.home,
+        ...(parsed.home || {}),
+        players: Array.isArray(parsed.home?.players) ? parsed.home.players : [],
+        stats: { ...createDefaultStats(), ...(parsed.home?.stats || {}) }
+      },
+      away: {
+        ...def.away,
+        ...(parsed.away || {}),
+        players: Array.isArray(parsed.away?.players) ? parsed.away.players : [],
+        stats: { ...createDefaultStats(), ...(parsed.away?.stats || {}) }
+      },
       timer: { ...def.timer, ...(parsed.timer || {}) },
       events: Array.isArray(parsed.events) ? parsed.events : [],
       sponsorsText: typeof parsed.sponsorsText === 'string' ? parsed.sponsorsText : '',

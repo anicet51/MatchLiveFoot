@@ -1256,6 +1256,159 @@ function renderMilestoneCard(ctx, event, match, homeImg, awayImg, sponsorImgs) {
 }
 
 /**
+ * LAYOUT C: Broadcast TV Match Statistics Poster (4:5)
+ */
+function renderStatsCard(ctx, event, match, homeImg, awayImg, sponsorImgs) {
+  const accentColor = EVENT_TYPES.stats.accent;
+  const homeColor = match.home.color || '#dc2626';
+  const awayColor = match.away.color || '#2563eb';
+
+  drawStadiumBackground(ctx, homeColor, awayColor, accentColor, true);
+  drawTopBroadcastBar(ctx, match, match.timer.period, accentColor);
+
+  // Title
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = rgba(accentColor, 0.45);
+  ctx.shadowBlur = 32;
+  ctx.fillStyle = '#ffffff';
+  drawFittedText(ctx, 'STATISTIQUES', W / 2, 206, 940, 114, 64, (s) => `italic 900 ${s}px ${DISPLAY_FONT}`, 'center');
+  ctx.restore();
+
+  roundRect(ctx, W / 2 - 86, 274, 172, 6, 3);
+  ctx.fillStyle = accentColor;
+  ctx.fill();
+
+  // Compact matchup score header
+  const cardX = 56;
+  const cardW = W - 112;
+  const headY = 312;
+  const headH = 178;
+
+  ctx.save();
+  roundRect(ctx, cardX, headY, cardW, headH, 28);
+  const hbg = ctx.createLinearGradient(cardX, headY, cardX, headY + headH);
+  hbg.addColorStop(0, 'rgba(15, 24, 46, 0.9)');
+  hbg.addColorStop(1, 'rgba(7, 12, 26, 0.95)');
+  ctx.fillStyle = hbg;
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  roundRect(ctx, cardX, headY, cardW, headH, 28);
+  ctx.clip();
+  ctx.fillStyle = homeColor;
+  ctx.fillRect(cardX, headY, 10, headH);
+  ctx.fillStyle = awayColor;
+  ctx.fillRect(cardX + cardW - 10, headY, 10, headH);
+  ctx.restore();
+
+  const hcy = headY + headH / 2;
+  drawClubLogo(ctx, match.home, homeImg, cardX + 90, hcy, 106);
+  drawClubLogo(ctx, match.away, awayImg, cardX + cardW - 90, hcy, 106);
+
+  // Center Score box
+  roundRect(ctx, W / 2 - 108, hcy - 54, 216, 108, 22);
+  ctx.fillStyle = '#040812';
+  ctx.fill();
+  ctx.strokeStyle = rgba(accentColor, 0.55);
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 76px ${DISPLAY_FONT}`;
+  ctx.fillText(`${match.home.score} - ${match.away.score}`, W / 2, hcy + 4);
+
+  drawFittedText(ctx, (match.home.name || 'Domicile').toUpperCase(), cardX + 160, hcy + 2, W / 2 - 108 - (cardX + 174), 38, 22, (s) => `800 ${s}px ${DISPLAY_FONT}`, 'left');
+  drawFittedText(ctx, (match.away.name || 'Extérieur').toUpperCase(), cardX + cardW - 160, hcy + 2, (cardX + cardW - 174) - (W / 2 + 108), 38, 22, (s) => `800 ${s}px ${DISPLAY_FONT}`, 'right');
+
+  // Stats Panel
+  const hs = match.home.stats || {};
+  const as = match.away.stats || {};
+  const hTotalShots = (hs.shotsOnTarget || 0) + (hs.shotsOffTarget || 0);
+  const aTotalShots = (as.shotsOnTarget || 0) + (as.shotsOffTarget || 0);
+
+  const rows = [
+    { label: 'TIRS TOTAUX', home: hTotalShots, away: aTotalShots, highlight: true },
+    { label: 'TIRS CADRÉS', home: hs.shotsOnTarget || 0, away: as.shotsOnTarget || 0 },
+    { label: 'TIRS NON CADRÉS', home: hs.shotsOffTarget || 0, away: as.shotsOffTarget || 0 },
+    { label: 'CORNERS', home: hs.corners || 0, away: as.corners || 0 },
+    { label: 'HORS-JEU', home: hs.offsides || 0, away: as.offsides || 0 }
+  ];
+
+  const panelY = headY + headH + 34;
+  const rowStep = 114;
+  const panelH = rows.length * rowStep + 56;
+
+  ctx.save();
+  roundRect(ctx, cardX, panelY, cardW, panelH, 30);
+  ctx.fillStyle = 'rgba(13, 21, 40, 0.88)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const barX = cardX + 68;
+  const barW = cardW - 136;
+
+  rows.forEach((row, i) => {
+    const ry = panelY + 62 + i * rowStep;
+
+    // Home count
+    ctx.fillStyle = row.home >= row.away && (row.home > 0 || row.away > 0) ? '#ffffff' : '#94a3b8';
+    ctx.font = `900 ${row.highlight ? 60 : 52}px ${DISPLAY_FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(row.home), barX, ry);
+
+    // Center label
+    ctx.fillStyle = row.highlight ? accentColor : '#cbd5e1';
+    ctx.font = `800 ${row.highlight ? 26 : 23}px ${BODY_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(row.label, W / 2, ry);
+
+    // Away count
+    ctx.fillStyle = row.away >= row.home && (row.home > 0 || row.away > 0) ? '#ffffff' : '#94a3b8';
+    ctx.font = `900 ${row.highlight ? 60 : 52}px ${DISPLAY_FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(String(row.away), barX + barW, ry);
+
+    // Dual proportional comparison bar
+    const trackY = ry + 34;
+    const trackH = row.highlight ? 16 : 12;
+    const total = row.home + row.away;
+    const gap = 8;
+
+    if (total === 0) {
+      roundRect(ctx, barX, trackY, barW, trackH, trackH / 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.fill();
+    } else {
+      const usableW = barW - gap;
+      const homeW = Math.round((row.home / total) * usableW);
+      const awayW = usableW - homeW;
+
+      if (homeW > 0) {
+        roundRect(ctx, barX, trackY, Math.max(trackH, homeW), trackH, trackH / 2);
+        ctx.fillStyle = homeColor;
+        ctx.fill();
+      }
+      if (awayW > 0) {
+        roundRect(ctx, barX + barW - Math.max(trackH, awayW), trackY, Math.max(trackH, awayW), trackH, trackH / 2);
+        ctx.fillStyle = awayColor;
+        ctx.fill();
+      }
+    }
+  });
+  ctx.restore();
+
+  drawFooterVenue(ctx, match, sponsorImgs, false);
+}
+
+/**
  * Main entry point: renders the 1080x1350 (4:5) graphic onto the target canvas and returns a PNG Blob + Data URL.
  */
 export async function renderEventCardToCanvas(canvas, event, match) {
@@ -1280,7 +1433,9 @@ export async function renderEventCardToCanvas(canvas, event, match) {
 
   const validSponsorImgs = sponsorImgs.filter(Boolean);
   const typeDef = EVENT_TYPES[event.type] || EVENT_TYPES.announcement;
-  if (typeDef.isMilestone) {
+  if (event.type === 'stats') {
+    renderStatsCard(ctx, event, match, homeImg, awayImg, validSponsorImgs);
+  } else if (typeDef.isMilestone) {
     renderMilestoneCard(ctx, event, match, homeImg, awayImg, validSponsorImgs);
   } else {
     renderActionEventCard(ctx, event, match, homeImg, awayImg, validSponsorImgs);

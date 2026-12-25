@@ -161,8 +161,38 @@ export const EVENT_TYPES = {
     needsPlayer: false,
     isMilestone: true,
     affectsScore: false
+  },
+  stats: {
+    key: 'stats',
+    label: 'Statistiques',
+    cardHeadline: 'STATISTIQUES',
+    modalTitle: 'Statistiques du match',
+    icon: '📈',
+    accent: '#06b6d4',
+    accentSoft: 'rgba(6, 182, 212, 0.22)',
+    needsTeam: false,
+    allowNeutral: true,
+    needsPlayer: false,
+    isMilestone: true,
+    affectsScore: false
   }
 };
+
+export const STAT_FIELDS = [
+  { key: 'shotsOnTarget', label: 'Tirs cadrés', icon: '🎯' },
+  { key: 'shotsOffTarget', label: 'Tirs non cadrés', icon: '↗️' },
+  { key: 'corners', label: 'Corners', icon: '🚩' },
+  { key: 'offsides', label: 'Hors-jeu', icon: '🏁' }
+];
+
+export function createDefaultStats() {
+  return {
+    shotsOnTarget: 0,
+    shotsOffTarget: 0,
+    corners: 0,
+    offsides: 0
+  };
+}
 
 export const CLUB_COLOR_PRESETS = [
   '#dc2626', // Rouge club
@@ -196,7 +226,8 @@ export function createDefaultMatchState() {
       color: '#dc2626',
       logo: '',
       score: 0,
-      players: []
+      players: [],
+      stats: createDefaultStats()
     },
     away: {
       name: 'AS Extérieur',
@@ -204,7 +235,8 @@ export function createDefaultMatchState() {
       color: '#2563eb',
       logo: '',
       score: 0,
-      players: []
+      players: [],
+      stats: createDefaultStats()
     },
     timer: {
       period: 'PRE',

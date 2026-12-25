@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matchlive-foot-v2';
+const CACHE_NAME = 'matchlive-foot-v3';
 const APP_SHELL = [
   './',
   './index.html',

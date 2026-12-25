@@ -1,8 +1,10 @@
 import {
   PERIODS,
   EVENT_TYPES,
+  STAT_FIELDS,
   CLUB_COLOR_PRESETS,
-  createDefaultMatchState
+  createDefaultMatchState,
+  createDefaultStats
 } from './constants.js';
 import {
   loadMatchState,
@@ -665,6 +667,72 @@ async function handleQuickRecapCard() {
   await openShareModalForEvent(recapEvent);
 }
 
+async function handleShareStatsCard() {
+  const statsEvent = {
+    id: `stats_${Date.now()}`,
+    type: 'stats',
+    side: 'neutral',
+    minute: formatMatchMinute(getElapsedSeconds(state.timer), state.timer.period, state.halfDuration),
+    period: state.timer.period,
+    comment: ''
+  };
+  await openShareModalForEvent(statsEvent);
+}
+
+function renderStatsView() {
+  const pInfo = PERIODS[state.timer.period] || PERIODS.PRE;
+  $('stats-subtitle').textContent = `${pInfo.label} • Relevé en direct`;
+  $('stats-logo-home').innerHTML = renderClubLogoHtml(state.home);
+  $('stats-logo-away').innerHTML = renderClubLogoHtml(state.away);
+  $('stats-name-home').textContent = state.home.name || 'Domicile';
+  $('stats-name-away').textContent = state.away.name || 'Extérieur';
+  $('stats-score-center').textContent = `${state.home.score} - ${state.away.score}`;
+
+  const hs = state.home.stats || createDefaultStats();
+  const as = state.away.stats || createDefaultStats();
+  const hTotal = (hs.shotsOnTarget || 0) + (hs.shotsOffTarget || 0);
+  const aTotal = (as.shotsOnTarget || 0) + (as.shotsOffTarget || 0);
+  $('stats-total-home').textContent = `${hTotal} tir${hTotal > 1 ? 's' : ''}`;
+  $('stats-total-away').textContent = `${aTotal} tir${aTotal > 1 ? 's' : ''}`;
+
+  const homeColor = state.home.color || '#dc2626';
+  const awayColor = state.away.color || '#2563eb';
+
+  $('stats-rows-container').innerHTML = STAT_FIELDS.map((field) => {
+    const hv = Number(hs[field.key]) || 0;
+    const av = Number(as[field.key]) || 0;
+    const tot = hv + av;
+    const hp = tot > 0 ? Math.round((hv / tot) * 100) : 50;
+    const ap = tot > 0 ? 100 - hp : 50;
+    const hOpacity = tot > 0 ? 1 : 0.25;
+    const aOpacity = tot > 0 ? 1 : 0.25;
+
+    return `
+      <div class="stat-row-card">
+        <div class="stat-row-header">
+          <span class="stat-row-value stat-row-value-home">${hv}</span>
+          <span class="stat-row-label">${field.icon} ${field.label}</span>
+          <span class="stat-row-value stat-row-value-away">${av}</span>
+        </div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill" style="width:${hp}%;background:${homeColor};opacity:${hOpacity};border-radius:999px 0 0 999px"></div>
+          <div class="stat-bar-fill" style="width:${ap}%;background:${awayColor};opacity:${aOpacity};border-radius:0 999px 999px 0"></div>
+        </div>
+        <div class="stat-row-controls">
+          <div class="stat-side-btns">
+            <button type="button" class="stat-btn-minus" data-stat-side="home" data-stat-key="${field.key}" data-stat-delta="-1" aria-label="Retirer ${field.label} domicile">−</button>
+            <button type="button" class="stat-btn-plus" data-stat-side="home" data-stat-key="${field.key}" data-stat-delta="1" style="border-color:${homeColor}">+1 ${escapeHtml(state.home.shortName || 'DOM')}</button>
+          </div>
+          <div class="stat-side-btns stat-side-btns-away">
+            <button type="button" class="stat-btn-plus" data-stat-side="away" data-stat-key="${field.key}" data-stat-delta="1" style="border-color:${awayColor}">+1 ${escapeHtml(state.away.shortName || 'EXT')}</button>
+            <button type="button" class="stat-btn-minus" data-stat-side="away" data-stat-key="${field.key}" data-stat-delta="-1" aria-label="Retirer ${field.label} extérieur">−</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 // =========================================================================
 // NAVIGATION & MODAL HELPERS
 // =========================================================================
@@ -678,6 +746,7 @@ function switchTab(tab) {
   });
 
   if (tab === 'timeline') renderTimelineView();
+  if (tab === 'stats') renderStatsView();
   if (tab === 'setup') renderSetupView();
   if (tab === 'live') renderLiveView();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -702,6 +771,29 @@ function bindEvents() {
   $('btn-quick-scorecard').addEventListener('click', handleQuickRecapCard);
   $('btn-timeline-recap').addEventListener('click', handleQuickRecapCard);
   $('btn-open-guide').addEventListener('click', () => $('guide-modal').classList.remove('hidden'));
+
+  // Stats tab buttons
+  $('btn-share-stats').addEventListener('click', handleShareStatsCard);
+  $('btn-share-stats-bottom').addEventListener('click', handleShareStatsCard);
+  $('btn-reset-stats').addEventListener('click', () => {
+    if (!confirm('Remettre toutes les statistiques (tirs, corners, hors-jeu) à zéro ?')) return;
+    state.home.stats = createDefaultStats();
+    state.away.stats = createDefaultStats();
+    persist();
+    renderStatsView();
+    showToast('Statistiques remises à zéro');
+  });
+  $('stats-rows-container').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-stat-key]');
+    if (!btn) return;
+    const side = btn.dataset.statSide;
+    const key = btn.dataset.statKey;
+    const delta = parseInt(btn.dataset.statDelta, 10);
+    if (!state[side].stats) state[side].stats = createDefaultStats();
+    state[side].stats[key] = Math.max(0, (Number(state[side].stats[key]) || 0) + delta);
+    persist();
+    renderStatsView();
+  });
 
   // Manual Score Steppers (+/-)
   document.querySelectorAll('[data-score-side]').forEach((btn) => {
@@ -1165,6 +1257,8 @@ function bindEvents() {
     const def = createDefaultMatchState();
     state.home.score = 0;
     state.away.score = 0;
+    state.home.stats = createDefaultStats();
+    state.away.stats = createDefaultStats();
     state.timer = def.timer;
     state.events = [];
     state.sponsorsText = '';
@@ -1172,6 +1266,7 @@ function bindEvents() {
     persist();
     renderLiveView();
     renderTimelineView();
+    renderStatsView();
     switchTab('live');
     showToast('Nouveau match prêt !');
   });

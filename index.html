@@ -196,7 +196,48 @@
         <div id="timeline-list" class="timeline-list"></div>
       </section>
 
-      <!-- TAB 3: TEAMS & CONFIG -->
+      <!-- TAB 3: LIVE STATS -->
+      <section id="view-stats" class="view" aria-label="Statistiques en direct">
+        <div class="view-header">
+          <div>
+            <h2>Statistiques</h2>
+            <p class="view-subtitle" id="stats-subtitle">Relevé rapide au bord du terrain</p>
+          </div>
+          <button type="button" class="btn-primary-sm" id="btn-share-stats">
+            Image Stats 4:5
+          </button>
+        </div>
+
+        <div class="stats-scoreboard-strip">
+          <div class="stats-team-head">
+            <div class="stats-mini-logo" id="stats-logo-home"></div>
+            <div>
+              <strong id="stats-name-home">Domicile</strong>
+              <small id="stats-total-home">0 tir</small>
+            </div>
+          </div>
+          <div class="stats-mini-score" id="stats-score-center">0 - 0</div>
+          <div class="stats-team-head stats-team-head-away">
+            <div>
+              <strong id="stats-name-away">Extérieur</strong>
+              <small id="stats-total-away">0 tir</small>
+            </div>
+            <div class="stats-mini-logo" id="stats-logo-away"></div>
+          </div>
+        </div>
+
+        <div id="stats-rows-container" class="stats-rows-container"></div>
+
+        <div class="stats-footer-actions">
+          <button type="button" class="btn-whatsapp-share" id="btn-share-stats-bottom">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm5.76 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.83-.12-.42-.13-.97-.31-1.66-.61-2.92-1.26-4.82-4.2-4.96-4.4-.15-.2-1.19-1.58-1.19-3.02s.75-2.14 1.02-2.43c.27-.29.58-.36.78-.36h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
+            <span>Partager les stats (4:5) sur WhatsApp</span>
+          </button>
+          <button type="button" class="btn-secondary-sm" id="btn-reset-stats">Remettre les stats à 0</button>
+        </div>
+      </section>
+
+      <!-- TAB 4: TEAMS & CONFIG -->
       <section id="view-setup" class="view" aria-label="Configuration équipes et match">
         <div class="view-header">
           <div>
@@ -298,6 +339,10 @@
           <span class="nav-badge hidden" id="nav-timeline-badge">0</span>
         </span>
         <span>Fil</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="stats">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-6"/><path d="M22 20H2"/></svg>
+        <span>Stats</span>
       </button>
       <button type="button" class="nav-tab" data-tab="setup">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z"/></svg>
