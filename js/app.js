@@ -31,9 +31,15 @@ import { renderEventCardToCanvas } from './canvasRenderer.js';
 import {
   buildWhatsAppCaption,
   shareImageNative,
+  shareMarkdownNative,
   downloadBlob,
   copyTextToClipboard
 } from './share.js';
+import {
+  generateMatchReportMarkdown,
+  buildReportFilename,
+  renderMarkdownPreviewHtml
+} from './reportGenerator.js';
 
 // Global App State
 let state = loadMatchState();
@@ -42,6 +48,8 @@ let activeTab = 'live';
 let selectedEventSide = state.lastSelectedSide || 'home';
 let selectedGoalTag = '';
 let currentSharePayload = null; // { event, blob, filename }
+let reportVariantSeed = 0;
+let reportViewMode = 'preview';
 let toastTimeout = null;
 
 // DOM Helpers
@@ -652,6 +660,7 @@ async function openShareModalForEvent(event) {
   $('preview-image').src = dataUrl;
   $('share-caption').value = caption;
   $('btn-edit-from-share').classList.toggle('hidden', !state.events.some((ev) => ev.id === event.id));
+  $('btn-open-report-from-share').classList.toggle('hidden', event.type !== 'fulltime');
   $('share-modal').classList.remove('hidden');
 }
 
@@ -677,6 +686,33 @@ async function handleShareStatsCard() {
     comment: ''
   };
   await openShareModalForEvent(statsEvent);
+}
+
+// =========================================================================
+// MARKDOWN MATCH REPORT MODAL
+// =========================================================================
+
+function syncReportModeUI() {
+  const isPreview = reportViewMode === 'preview';
+  $('report-preview-pane').classList.toggle('hidden', !isPreview);
+  $('report-markdown-text').classList.toggle('hidden', isPreview);
+  document.querySelectorAll('[data-report-mode]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.reportMode === reportViewMode);
+  });
+}
+
+function refreshReportContent() {
+  const md = generateMatchReportMarkdown(state, reportVariantSeed);
+  $('report-markdown-text').value = md;
+  $('report-preview-pane').innerHTML = renderMarkdownPreviewHtml(md);
+}
+
+function openReportModal(regenerateSeed = false) {
+  if (regenerateSeed) reportVariantSeed += 1;
+  reportViewMode = 'preview';
+  refreshReportContent();
+  syncReportModeUI();
+  $('report-modal').classList.remove('hidden');
 }
 
 function renderStatsView() {
@@ -772,6 +808,60 @@ function bindEvents() {
   $('btn-timeline-recap').addEventListener('click', handleQuickRecapCard);
   $('btn-open-guide').addEventListener('click', () => $('guide-modal').classList.remove('hidden'));
 
+  // Markdown Match Report buttons
+  $('btn-open-report-live').addEventListener('click', () => openReportModal(false));
+  $('btn-timeline-report').addEventListener('click', () => openReportModal(false));
+  $('btn-open-report-from-share').addEventListener('click', () => {
+    closeModal('share-modal');
+    openReportModal(false);
+  });
+
+  document.querySelectorAll('[data-report-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      reportViewMode = btn.dataset.reportMode;
+      if (reportViewMode === 'preview') {
+        $('report-preview-pane').innerHTML = renderMarkdownPreviewHtml($('report-markdown-text').value);
+      }
+      syncReportModeUI();
+    });
+  });
+
+  $('report-markdown-text').addEventListener('input', (e) => {
+    $('report-preview-pane').innerHTML = renderMarkdownPreviewHtml(e.target.value);
+  });
+
+  $('btn-report-regenerate').addEventListener('click', () => {
+    reportVariantSeed += 1;
+    refreshReportContent();
+    showToast('Nouvelle formulation générée !');
+  });
+
+  $('btn-report-copy').addEventListener('click', async () => {
+    const ok = await copyTextToClipboard($('report-markdown-text').value);
+    showToast(ok ? 'Rapport Markdown copié !' : 'Impossible de copier le rapport');
+  });
+
+  $('btn-report-download').addEventListener('click', () => {
+    const markdown = $('report-markdown-text').value;
+    const filename = buildReportFilename(state);
+    const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+    downloadBlob(blob, filename);
+    showToast(`Fichier ${filename} téléchargé !`);
+  });
+
+  $('btn-report-share').addEventListener('click', async () => {
+    const markdown = $('report-markdown-text').value;
+    const filename = buildReportFilename(state);
+    const res = await shareMarkdownNative({
+      markdown,
+      filename,
+      title: `Rapport — ${state.home.name} vs ${state.away.name}`
+    });
+    if (res.fallback) {
+      showToast('Fichier .md téléchargé + Markdown copié !', 3200);
+    }
+  });
+
   // Stats tab buttons
   $('btn-share-stats').addEventListener('click', handleShareStatsCard);
   $('btn-share-stats-bottom').addEventListener('click', handleShareStatsCard);
@@ -839,7 +929,7 @@ function bindEvents() {
     if (curr.next === 'HT') {
       showToast('Mi-temps ! Touchez « Mi-temps » pour créer le visuel 4:5');
     } else if (curr.next === 'FT') {
-      showToast('Fin du match ! Touchez « Fin du match » pour le visuel 4:5');
+      showToast('Fin du match ! Créez le visuel 4:5 ou l’Article MD', 3400);
     } else if (curr.next === 'H2') {
       showToast('2e mi-temps lancée !');
     } else if (curr.next === 'H1') {

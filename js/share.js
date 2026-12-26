@@ -150,6 +150,42 @@ export function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
+export async function shareMarkdownNative({ markdown, filename, title }) {
+  const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
+  const file = new File([blob], filename, { type: 'text/markdown' });
+
+  if (navigator.share) {
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: title || 'Rapport de match'
+        });
+        return { shared: true, method: 'native-file' };
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        return { shared: false, cancelled: true, method: 'native-file' };
+      }
+    }
+    try {
+      await navigator.share({
+        title: title || 'Rapport de match',
+        text: markdown
+      });
+      return { shared: true, method: 'native-text' };
+    } catch (err2) {
+      if (err2 && err2.name === 'AbortError') {
+        return { shared: false, cancelled: true, method: 'native-text' };
+      }
+    }
+  }
+
+  downloadBlob(blob, filename);
+  await copyTextToClipboard(markdown);
+  return { shared: false, fallback: true, method: 'download' };
+}
+
 export async function copyTextToClipboard(text) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {

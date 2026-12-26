@@ -166,6 +166,10 @@
             <span>🏆</span>
             <strong>Fin du match</strong>
           </button>
+          <button type="button" class="milestone-btn milestone-btn-report" id="btn-open-report-live">
+            <span>📝</span>
+            <strong>Article MD</strong>
+          </button>
         </div>
 
         <!-- Last Recorded Event Quick Banner -->
@@ -188,9 +192,14 @@
             <h2>Fil du match</h2>
             <p class="view-subtitle" id="timeline-subtitle">0 événement encodé</p>
           </div>
-          <button type="button" class="btn-primary-sm" id="btn-timeline-recap">
-            Image Résumé 4:5
-          </button>
+          <div class="view-header-actions">
+            <button type="button" class="btn-ghost-sm" id="btn-timeline-report">
+              📝 Article .md
+            </button>
+            <button type="button" class="btn-primary-sm" id="btn-timeline-recap">
+              Image 4:5
+            </button>
+          </div>
         </div>
 
         <div id="timeline-list" class="timeline-list"></div>
@@ -499,6 +508,10 @@
           <button type="button" class="btn-secondary-sm" id="btn-download-png">Enregistrer l'image</button>
           <button type="button" class="btn-secondary-sm" id="btn-edit-from-share">Modifier</button>
         </div>
+
+        <button type="button" class="btn-report-shortcut hidden" id="btn-open-report-from-share">
+          📝 Générer l'article sportif (.md)
+        </button>
       </div>
     </div>
   </div>
@@ -561,6 +574,42 @@
             <strong>Partager en 2 clics au bord du terrain</strong>
             <p>Encodez un événement → <strong>Envoyer sur WhatsApp</strong> → choisissez votre groupe WhatsApp. Le chrono continue même si vous verrouillez l'iPhone ou changez d'app !</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: MARKDOWN MATCH REPORT -->
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="share-sheet report-sheet">
+      <div class="sheet-header">
+        <div>
+          <h3 id="report-modal-title">Article de match (.md)</h3>
+          <small>Rapport sportif prêt à exporter en Markdown</small>
+        </div>
+        <button type="button" class="icon-close-btn" data-close-modal="report-modal" aria-label="Fermer">✕</button>
+      </div>
+
+      <div class="share-body">
+        <div class="report-toolbar">
+          <div class="report-mode-tabs" role="tablist" aria-label="Mode d'affichage du rapport">
+            <button type="button" class="report-mode-tab active" data-report-mode="preview">Aperçu article</button>
+            <button type="button" class="report-mode-tab" data-report-mode="raw">Markdown brut</button>
+          </div>
+          <button type="button" class="btn-copy-mini" id="btn-report-regenerate" title="Proposer une autre formulation">↻ Varier</button>
+        </div>
+
+        <div id="report-preview-pane" class="report-preview-pane"></div>
+
+        <textarea id="report-markdown-text" class="report-markdown-textarea hidden" spellcheck="false" aria-label="Contenu Markdown du rapport de match"></textarea>
+
+        <button type="button" class="btn-submit-event" id="btn-report-download">
+          ⬇️ Télécharger le fichier .md
+        </button>
+
+        <div class="share-secondary-row">
+          <button type="button" class="btn-secondary-sm" id="btn-report-copy">Copier le Markdown</button>
+          <button type="button" class="btn-secondary-sm" id="btn-report-share">Partager (.md)</button>
         </div>
       </div>
     </div>

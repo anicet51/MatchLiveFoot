@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matchlive-foot-v3';
+const CACHE_NAME = 'matchlive-foot-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   './js/storage.js',
   './js/timer.js',
   './js/canvasRenderer.js',
+  './js/reportGenerator.js',
   './js/share.js',
   './js/app.js',
   './icons/icon.svg',
